@@ -850,28 +850,18 @@ export async function createOrganization(
   const sb = getSupabaseBrowserClient();
   const slug = `${slugify(input.name) || "fornecedor"}-${Math.random().toString(36).slice(2, 6)}`;
   const { data: org, error } = await sb
-    .from("organizations")
-    .insert({
-      name: input.name,
-      slug,
-      kind: input.kind,
-      status: "pending",
-      bio: input.bio || null,
-      phone: input.phone || null,
-      created_by: user.id,
+    .rpc("create_supplier_organization", {
+      p_name: input.name,
+      p_slug: slug,
+      p_kind: input.kind,
+      p_bio: input.bio || null,
+      p_phone: input.phone || null,
     })
-    .select("id,name")
     .single();
 
   if (error || !org) {
     return { ok: false, error: "Não foi possível criar seu perfil comercial." };
   }
-
-  await sb.from("organization_members").insert({
-    organization_id: org.id,
-    profile_id: user.id,
-    member_role: "owner",
-  });
 
   return { ok: true, orgId: String(org.id), orgName: String(org.name) };
 }

@@ -49,6 +49,14 @@ test('onboarding comercial envia o identificador autenticado ao criar a organiza
   assert.doesNotMatch(source, /\{ id: ["']{2}, name: userName/);
 });
 
+test('onboarding comercial usa operação atômica compatível com a contenção administrativa', () => {
+  const source = fs.readFileSync(path.resolve('src/lib/panel-ops.ts'), 'utf8');
+  const onboarding = source.slice(source.indexOf('export async function createOrganization'), source.indexOf('export async function syncExternalCalendar'));
+  assert.match(onboarding, /\.rpc\("create_supplier_organization"/);
+  assert.doesNotMatch(onboarding, /\.from\("organizations"\)\.insert/);
+  assert.doesNotMatch(onboarding, /\.from\("organization_members"\)\.insert/);
+});
+
 for (const role of ['owner', 'provider']) test(`organização recuperada corresponde ao perfil ${role} e prioriza o proprietário`, async () => {
   let effect;
   const states = [];
