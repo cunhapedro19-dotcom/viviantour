@@ -42,6 +42,13 @@ test('redirecionamentos preservam a separação entre perfis e rejeitam destino 
   assert.equal(canAccessPath('admin', '/painel/provider'), true);
 });
 
+test('onboarding comercial envia o identificador autenticado ao criar a organização', () => {
+  const source = fs.readFileSync(path.resolve('src/app/painel/layout.tsx'), 'utf8');
+  assert.match(source, /<Onboarding userId=\{user\.id\}/);
+  assert.match(source, /\{ id: userId, name: userName/);
+  assert.doesNotMatch(source, /\{ id: ["']{2}, name: userName/);
+});
+
 for (const role of ['owner', 'provider']) test(`organização recuperada corresponde ao perfil ${role} e prioriza o proprietário`, async () => {
   let effect;
   const states = [];

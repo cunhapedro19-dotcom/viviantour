@@ -28,7 +28,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
   if (!user) return null;
 
   if ((user.role === "owner" || user.role === "provider") && !user.orgId && !DEMO_MODE) {
-    return <Onboarding userName={user.name} role={user.role} />;
+    return <Onboarding userId={user.id} userName={user.name} role={user.role} />;
   }
 
   const scope = pathname.startsWith("/painel/provider") ? "provider" : "owner";
@@ -111,7 +111,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
   );
 }
 
-function Onboarding({ userName, role }: { userName: string; role: string }) {
+function Onboarding({ userId, userName, role }: { userId: string; userName: string; role: string }) {
   const [name, setName] = useState("");
   const [kind, setKind] = useState<"host" | "operator">(role === "provider" ? "operator" : "host");
   const [bio, setBio] = useState("");
@@ -124,7 +124,7 @@ function Onboarding({ userName, role }: { userName: string; role: string }) {
     setBusy(true);
     setError(null);
     const result = await createOrganization(
-      { id: "", name: userName, email: "", role: role === "provider" ? "provider" : "owner" },
+      { id: userId, name: userName, email: "", role: role === "provider" ? "provider" : "owner" },
       { name, kind, bio, phone }
     );
     if (!result.ok) {
