@@ -15,7 +15,6 @@ export default function NovoAnuncioAdminPage() {
   const [orgs, setOrgs] = useState<AdminOrgRow[] | null>(null);
   const [kind, setKind] = useState<"stay" | "tour">("stay");
   const [orgId, setOrgId] = useState("");
-  const [publishNow, setPublishNow] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -40,7 +39,7 @@ export default function NovoAnuncioAdminPage() {
       window.alert("Escolha o fornecedor do anúncio.");
       return false;
     }
-    const result = await createStayAsAdmin({ id: org.id, name: org.name }, input, publishNow);
+    const result = await createStayAsAdmin({ id: org.id, name: org.name }, input, false);
     if (!result.ok) {
       window.alert(result.error);
       return false;
@@ -54,7 +53,7 @@ export default function NovoAnuncioAdminPage() {
       window.alert("Escolha o fornecedor do anúncio.");
       return false;
     }
-    const result = await createTourAsAdmin({ id: org.id, name: org.name }, input, publishNow);
+    const result = await createTourAsAdmin({ id: org.id, name: org.name }, input, false);
     if (!result.ok) {
       window.alert(result.error);
       return false;
@@ -125,20 +124,10 @@ export default function NovoAnuncioAdminPage() {
           )}
         </div>
 
-        <label className="flex items-start gap-3 text-sm text-tinta-soft">
-          <input
-            type="checkbox"
-            className="mt-0.5 h-4 w-4"
-            checked={publishNow}
-            onChange={(e) => setPublishNow(e.target.checked)}
-          />
-          <span>
-            Publicar assim que criar
-            <span className="block text-xs text-tinta-mute">
-              Desmarcado, o anúncio fica como rascunho até você publicar em Anúncios.
-            </span>
-          </span>
-        </label>
+        <div className="rounded-xl bg-turquesa-50 p-4 text-sm text-tinta-soft">
+          <strong className="block text-tinta">O anúncio será criado como rascunho.</strong>
+          Revise os dados e as fotos antes de publicar. Assim, nada incompleto aparece no site.
+        </div>
       </div>
 
       {org ? (

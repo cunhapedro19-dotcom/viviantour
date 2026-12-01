@@ -7,6 +7,8 @@ import { DEMO_MODE } from "@/lib/config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const AMENITIES = ["Wi-Fi", "Ar-condicionado", "Cozinha equipada", "Piscina", "Churrasqueira", "Estacionamento", "Vista para o mar", "Varanda", "Aceita pets", "Roupa de cama e banho"];
+const STATUS_LABEL = { pending: "Recebida pela Vivian", contacted: "Contato realizado", approved: "Aprovada — anúncio em preparação", rejected: "Não aprovada" } as const;
+type ExistingSubmission = { id: string; property_name: string; status: keyof typeof STATUS_LABEL; created_at: string; property_id: string | null };
 
 export default function PropertyInterestPage() {
   const router = useRouter();
@@ -21,6 +23,7 @@ export default function PropertyInterestPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const [existing, setExisting] = useState<ExistingSubmission[]>([]);
 
   useEffect(() => {
     if (DEMO_MODE) { setLoading(false); return; }
@@ -29,7 +32,9 @@ export default function PropertyInterestPage() {
       if (!user) { router.replace("/entrar?next=%2Fanuncie%2Fpropriedade"); return; }
       const { data: profile } = await sb.from("profiles").select("full_name,phone,role").eq("id", user.id).maybeSingle();
       if (profile?.role !== "owner") { router.replace("/cadastro?role=owner&next=%2Fanuncie%2Fpropriedade"); return; }
+      const { data: submissions } = await sb.from("property_interest_submissions").select("id,property_name,status,created_at,property_id").eq("owner_id", user.id).order("created_at", { ascending: false });
       setUserId(user.id); setEmail(user.email ?? ""); setName(profile.full_name ?? ""); setPhone(profile.phone ?? ""); setLoading(false);
+      setExisting((submissions ?? []) as ExistingSubmission[]);
     });
   }, [router]);
 
@@ -62,11 +67,12 @@ export default function PropertyInterestPage() {
   }
 
   if (loading) return <div className="container-x py-20 text-center text-sm text-tinta-mute">Carregando formulário…</div>;
-  if (sent) return <div className="container-x py-20"><div className="card mx-auto max-w-xl p-8 text-center"><div className="text-4xl">✓</div><h1 className="mt-4 font-display text-2xl font-semibold text-tinta">Propriedade enviada para análise</h1><p className="mt-3 text-sm leading-relaxed text-tinta-mute">A Vivian recebeu as informações e as fotos. Ela vai analisar a propriedade e entrar em contato pelo WhatsApp informado. Você não precisa cadastrar o anúncio novamente.</p><Link href="/" className="btn-primary mt-6 inline-flex">Voltar ao site</Link></div></div>;
+  if (sent) return <div className="container-x py-20"><div className="card mx-auto max-w-xl p-8 text-center"><div className="text-4xl">✓</div><h1 className="mt-4 font-display text-2xl font-semibold text-tinta">Propriedade enviada para análise</h1><p className="mt-3 text-sm leading-relaxed text-tinta-mute">A Vivian recebeu as informações e as fotos. Ela vai analisar a propriedade e entrar em contato pelo WhatsApp informado. Você não precisa cadastrar o anúncio novamente.</p><div className="mt-6 flex flex-wrap justify-center gap-3"><Link href="/anuncie/propriedade" className="btn-primary">Acompanhar meu envio</Link><Link href="/" className="btn-outline">Voltar ao site</Link></div></div></div>;
   if (DEMO_MODE) return <div className="container-x py-20"><div className="card mx-auto max-w-xl p-8 text-center"><h1 className="font-display text-2xl font-semibold text-tinta">Formulário de proprietário</h1><p className="mt-3 text-sm text-tinta-mute">O envio de solicitações reais requer a conexão do Supabase. No site publicado, o proprietário entra ou cria uma conta e envia a propriedade para curadoria.</p><Link href="/anuncie" className="btn-outline mt-5 inline-flex">Voltar</Link></div></div>;
 
   return <div className="container-x max-w-4xl py-12">
     <header className="mb-8"><p className="kicker text-turquesa-700">Curadoria Viviantourr</p><h1 className="mt-2 font-display text-3xl font-semibold text-tinta">Apresente sua propriedade</h1><p className="mt-2 max-w-2xl text-sm leading-relaxed text-tinta-mute">Preencha as informações e envie fotos. A Vivian vai analisar a hospedagem e falar com você antes de qualquer anúncio ser publicado.</p></header>
+    {existing.length > 0 && <section className="card mb-8 p-6"><h2 className="font-display text-lg font-semibold text-tinta">Acompanhe seus envios</h2><div className="mt-4 space-y-3">{existing.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-areia-50 px-4 py-3"><div><p className="font-semibold text-tinta">{item.property_name}</p><p className="text-xs text-tinta-mute">Enviada em {new Date(item.created_at).toLocaleDateString("pt-BR")}</p></div><span className="rounded-full bg-turquesa-100 px-3 py-1 text-xs font-semibold text-turquesa-800">{STATUS_LABEL[item.status]}</span></div>)}</div><p className="mt-4 text-xs text-tinta-mute">Você não precisa preencher tudo outra vez. A Vivian prepara o anúncio usando os dados e as fotos que você enviou.</p></section>}
     <form onSubmit={submit} className="space-y-6">
       <section className="card space-y-4 p-6"><h2 className="font-display text-lg font-semibold text-tinta">Seus dados para contato</h2><p className="text-sm text-tinta-mute">{name} · {email} · {phone}</p><p className="text-xs text-tinta-mute">Para corrigir esses dados, atualize seu perfil antes de enviar.</p></section>
       <section className="card space-y-4 p-6"><h2 className="font-display text-lg font-semibold text-tinta">Sobre a hospedagem</h2><div className="grid gap-4 sm:grid-cols-2">

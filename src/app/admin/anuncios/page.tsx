@@ -23,9 +23,9 @@ export default function AdminAnunciosPage() {
 
   async function moderate(listing: AdminListingRow, status: AdminListingRow["status"]) {
     if (!DEMO_MODE) {
-      const ok = await setListingStatus(listing.kind, listing.id, status);
-      if (!ok) {
-        window.alert("Não foi possível atualizar o anúncio.");
+      const statusError = await setListingStatus(listing.kind, listing.id, status);
+      if (statusError) {
+        window.alert(statusError);
         return;
       }
     }

@@ -43,7 +43,11 @@ export default function AdminDashboardPage() {
   }
 
   async function moderateListing(listing: AdminListingRow, status: "published" | "rejected") {
-    await setListingStatus(listing.kind, listing.id, status);
+    const statusError = await setListingStatus(listing.kind, listing.id, status);
+    if (statusError) {
+      window.alert(statusError);
+      return;
+    }
     setPendingListings((list) => list.filter((l) => l.id !== listing.id));
     setKpis((k) => (k ? { ...k, listingsPending: Math.max(0, k.listingsPending - 1), listingsPublished: status === "published" ? k.listingsPublished + 1 : k.listingsPublished } : k));
   }

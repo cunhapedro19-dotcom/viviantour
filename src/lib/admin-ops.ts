@@ -228,12 +228,16 @@ export async function setListingStatus(
   kind: "stay" | "tour",
   id: string,
   status: ListingStatus
-): Promise<boolean> {
-  if (DEMO_MODE) return true;
+): Promise<string | null> {
+  if (DEMO_MODE) return null;
   const sb = getSupabaseBrowserClient();
   const table = kind === "stay" ? "properties" : "services";
   const { error } = await sb.from(table).update({ status }).eq("id", id);
-  return !error;
+  if (!error) return null;
+  if (error.message.includes("ORGANIZATION_NOT_ACTIVE")) return "Aprove o perfil comercial do proprietário antes de publicar.";
+  if (error.message.includes("PRICE_REQUIRED")) return "Informe o valor da diária antes de publicar.";
+  if (error.message.includes("PHOTO_REQUIRED")) return "Adicione pelo menos uma foto antes de publicar.";
+  return "Não foi possível atualizar o anúncio.";
 }
 
 /** Exclusão definitiva, disponível somente para administradores pelas policies do banco. */
@@ -411,8 +415,8 @@ export async function createStayAsAdmin(
   if (!created.ok) return created;
 
   if (publishNow) {
-    const published = await setListingStatus("stay", created.id, "published");
-    if (!published) {
+    const publishError = await setListingStatus("stay", created.id, "published");
+    if (publishError) {
       return {
         ok: false,
         error: "O anúncio foi criado como rascunho, mas não foi possível publicar. Publique em Admin → Anúncios.",
@@ -435,8 +439,8 @@ export async function createTourAsAdmin(
   if (!created.ok) return created;
 
   if (publishNow) {
-    const published = await setListingStatus("tour", created.id, "published");
-    if (!published) {
+    const publishError = await setListingStatus("tour", created.id, "published");
+    if (publishError) {
       return {
         ok: false,
         error: "O passeio foi criado como rascunho, mas não foi possível publicar. Publique em Admin → Anúncios.",

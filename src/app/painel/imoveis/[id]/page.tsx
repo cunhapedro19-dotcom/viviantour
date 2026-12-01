@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarMonth } from "@/components/booking/CalendarMonth";
 import { MediaManager } from "@/components/panel/MediaManager";
 import { PropertyForm } from "@/components/panel/PropertyForm";
@@ -31,6 +32,7 @@ export default function ImovelPage({ params }: { params: { id: string } }) {
   const { id } = params;
   const { user } = usePanelUser();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [tab, setTab] = useState<Tab>("info");
   const [stay, setStay] = useState<Stay | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -70,6 +72,12 @@ export default function ImovelPage({ params }: { params: { id: string } }) {
 
   return (
     <div className="space-y-6">
+      {searchParams.get("fromSubmission") === "1" && <div className="rounded-2xl border border-turquesa-200 bg-turquesa-50 p-5">
+        <p className="text-xs font-bold uppercase tracking-wide text-turquesa-700">Etapa 2 de 3</p>
+        <h2 className="mt-1 font-display text-lg font-semibold text-tinta">Complete os detalhes comerciais</h2>
+        <p className="mt-1 text-sm text-tinta-soft">Os dados e as fotos do proprietário já foram aproveitados. Informe a diária, revise o texto e salve. Depois confira as fotos e publique em Anúncios.</p>
+        <div className="mt-4 flex flex-wrap gap-2"><button type="button" className="btn-outline btn-sm" onClick={() => setTab("midia")}>Conferir fotos</button><Link href="/admin/anuncios" className="btn-primary btn-sm">Ir para publicação</Link></div>
+      </div>}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-semibold text-tinta">{stay.name}</h1>

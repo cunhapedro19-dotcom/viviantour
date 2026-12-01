@@ -65,6 +65,22 @@ test('storage limita a mídia do fornecedor à pasta do próprio usuário', () =
   assert.doesNotMatch(sql, /bucket_id = 'media'\s*\);/);
 });
 
+test('curadoria converte solicitação em rascunho e reaproveita as fotos', () => {
+  const sql = fs.readFileSync(path.resolve('supabase/migrations/20261201190000_property_submission_to_listing.sql'), 'utf8');
+  assert.match(sql, /approve_property_submission/);
+  assert.match(sql, /0, 0, 1, false, 'draft'/);
+  assert.match(sql, /unnest\(v_submission\.photo_urls\)/);
+  assert.match(sql, /property_id = v_property_id/);
+});
+
+test('publicação de hospedagem exige fornecedor ativo, preço e foto', () => {
+  const sql = fs.readFileSync(path.resolve('supabase/migrations/20261201190000_property_submission_to_listing.sql'), 'utf8');
+  assert.match(sql, /o\.status = 'active'/);
+  assert.match(sql, /new\.base_price_cents <= 0/);
+  assert.match(sql, /from public\.property_photos/);
+  assert.match(sql, /PHOTO_REQUIRED/);
+});
+
 for (const role of ['owner', 'provider']) test(`organização recuperada corresponde ao perfil ${role} e prioriza o proprietário`, async () => {
   let effect;
   const states = [];
