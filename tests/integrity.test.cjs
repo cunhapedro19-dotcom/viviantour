@@ -57,6 +57,14 @@ test('onboarding comercial usa operação atômica compatível com a contenção
   assert.doesNotMatch(onboarding, /\.from\("organization_members"\)\.insert/);
 });
 
+test('storage limita a mídia do fornecedor à pasta do próprio usuário', () => {
+  const sql = fs.readFileSync(path.resolve('supabase/migrations/20261201163500_restore_supplier_media_uploads.sql'), 'utf8');
+  assert.match(sql, /storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
+  assert.match(sql, /\('rascunhos', 'imoveis', 'passeios'\)/);
+  assert.match(sql, /p\.role in \('owner', 'provider'\)/);
+  assert.doesNotMatch(sql, /bucket_id = 'media'\s*\);/);
+});
+
 for (const role of ['owner', 'provider']) test(`organização recuperada corresponde ao perfil ${role} e prioriza o proprietário`, async () => {
   let effect;
   const states = [];
