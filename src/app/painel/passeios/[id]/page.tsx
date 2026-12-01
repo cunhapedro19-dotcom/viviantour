@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { formatBRL, formatDateTimeShort } from "@/lib/format";
 import { tourPriceLabel } from "@/lib/tour-price";
 import { MediaManager } from "@/components/panel/MediaManager";
@@ -24,6 +25,7 @@ type Tab = "info" | "precos" | "midia" | "saidas";
 export default function PasseioPage({ params }: { params: { id: string } }) {
   const { id } = params;
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [tab, setTab] = useState<Tab>("info");
   const [tour, setTour] = useState<Tour | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -63,6 +65,7 @@ export default function PasseioPage({ params }: { params: { id: string } }) {
 
   return (
     <div className="space-y-6">
+      {searchParams.get("fromSubmission") === "1" && <div className="rounded-2xl border border-turquesa-200 bg-turquesa-50 p-5"><p className="kicker text-turquesa-800">Etapa 2 de 3</p><h2 className="mt-1 font-display text-lg font-semibold text-tinta">Revise o anúncio preparado</h2><p className="mt-2 text-sm text-tinta-soft">Confira informações, preço e fotos. Depois volte à moderação para publicar.</p><div className="mt-4 flex flex-wrap gap-2"><button type="button" className="btn-outline btn-sm" onClick={() => setTab("midia")}>Conferir fotos</button><Link href="/admin/anuncios" className="btn-primary btn-sm">Ir para publicação</Link></div></div>}
       <header>
         <h1 className="font-display text-2xl font-semibold text-tinta">{tour.name}</h1>
         <p className="mt-1 text-sm text-tinta-mute">Gerencie informações e a agenda de saídas.</p>

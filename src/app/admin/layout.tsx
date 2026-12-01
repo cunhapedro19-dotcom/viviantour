@@ -12,6 +12,7 @@ const NAV = [
   { href: "/admin", label: "Dashboard geral", exact: true },
   { href: "/admin/fornecedores", label: "Fornecedores" },
   { href: "/admin/solicitacoes-propriedade", label: "Imóveis para curadoria" },
+  { href: "/admin/solicitacoes-servico", label: "Serviços para curadoria" },
   { href: "/admin/anuncios", label: "Anúncios" },
   { href: "/admin/combos", label: "Combos e pacotes" },
   { href: "/admin/reservas", label: "Reservas" },

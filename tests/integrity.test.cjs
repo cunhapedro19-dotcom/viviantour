@@ -83,8 +83,32 @@ test('publicação de hospedagem exige fornecedor ativo, preço e foto', () => {
 
 test('cadastro iniciado pelo anúncio preserva o destino e seleciona proprietário', () => {
   const source = fs.readFileSync(path.resolve('src/app/(site)/entrar/page.tsx'), 'utf8');
-  assert.match(source, /next === "\/anuncie\/propriedade" \? \{ role: "owner" \} : \{\}/);
+  assert.match(source, /next === "\/anuncie\/propriedade" \? \{ role: "owner" \}/);
   assert.match(source, /<Link href=\{registrationHref\}/);
+});
+
+test('prestador envia serviço para curadoria e o anúncio nasce como rascunho', () => {
+  const sql = fs.readFileSync(path.resolve('supabase/migrations/20261201194500_service_submission_to_listing.sql'), 'utf8');
+  assert.match(sql, /submit_service_interest/);
+  assert.match(sql, /approve_service_submission/);
+  assert.match(sql, /'draft', v_submission\.photo_urls\[1\]/);
+  assert.match(sql, /insert into public\.service_media/);
+  assert.match(sql, /service_id=v_service_id/);
+});
+
+test('cadastro de serviço preserva o destino e seleciona prestador', () => {
+  const login = fs.readFileSync(path.resolve('src/app/(site)/entrar/page.tsx'), 'utf8');
+  const signup = fs.readFileSync(path.resolve('src/app/(site)/cadastro/page.tsx'), 'utf8');
+  assert.match(login, /next === "\/anuncie\/servico" \? \{ role: "provider" \}/);
+  assert.match(signup, /requestedRole === "owner" \|\| requestedRole === "provider"/);
+});
+
+test('publicação de serviço exige prestador ativo, preço e foto', () => {
+  const sql = fs.readFileSync(path.resolve('supabase/migrations/20261201194500_service_submission_to_listing.sql'), 'utf8');
+  assert.match(sql, /guard_service_publication/);
+  assert.match(sql, /new\.price_per_person_cents <= 0/);
+  assert.match(sql, /from public\.service_media/);
+  assert.match(sql, /PHOTO_REQUIRED/);
 });
 
 for (const role of ['owner', 'provider']) test(`organização recuperada corresponde ao perfil ${role} e prioriza o proprietário`, async () => {

@@ -234,8 +234,8 @@ export async function setListingStatus(
   const table = kind === "stay" ? "properties" : "services";
   const { error } = await sb.from(table).update({ status }).eq("id", id);
   if (!error) return null;
-  if (error.message.includes("ORGANIZATION_NOT_ACTIVE")) return "Aprove o perfil comercial do proprietário antes de publicar.";
-  if (error.message.includes("PRICE_REQUIRED")) return "Informe o valor da diária antes de publicar.";
+  if (error.message.includes("ORGANIZATION_NOT_ACTIVE")) return kind === "stay" ? "Aprove o perfil comercial do proprietário antes de publicar." : "Aprove o perfil comercial do prestador antes de publicar.";
+  if (error.message.includes("PRICE_REQUIRED")) return kind === "stay" ? "Informe o valor da diária antes de publicar." : "Informe o preço do serviço antes de publicar.";
   if (error.message.includes("PHOTO_REQUIRED")) return "Adicione pelo menos uma foto antes de publicar.";
   return "Não foi possível atualizar o anúncio.";
 }

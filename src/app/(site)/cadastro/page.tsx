@@ -24,7 +24,8 @@ function CadastroPageContent() {
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next") ?? "";
-  const [role, setRole] = useState<RoleChoice>(params.get("role") === "owner" ? "owner" : "customer");
+  const requestedRole = params.get("role");
+  const [role, setRole] = useState<RoleChoice>(requestedRole === "owner" || requestedRole === "provider" ? requestedRole : "customer");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [postalCode, setPostalCode] = useState("");

@@ -25,7 +25,7 @@ function EntrarInner() {
   const registrationHref = next
     ? `/cadastro?${new URLSearchParams({
         next,
-        ...(next === "/anuncie/propriedade" ? { role: "owner" } : {}),
+        ...(next === "/anuncie/propriedade" ? { role: "owner" } : next === "/anuncie/servico" ? { role: "provider" } : {}),
       }).toString()}`
     : "/cadastro";
 
