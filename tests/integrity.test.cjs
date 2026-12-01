@@ -81,6 +81,12 @@ test('publicação de hospedagem exige fornecedor ativo, preço e foto', () => {
   assert.match(sql, /PHOTO_REQUIRED/);
 });
 
+test('cadastro iniciado pelo anúncio preserva o destino e seleciona proprietário', () => {
+  const source = fs.readFileSync(path.resolve('src/app/(site)/entrar/page.tsx'), 'utf8');
+  assert.match(source, /next === "\/anuncie\/propriedade" \? \{ role: "owner" \} : \{\}/);
+  assert.match(source, /<Link href=\{registrationHref\}/);
+});
+
 for (const role of ['owner', 'provider']) test(`organização recuperada corresponde ao perfil ${role} e prioriza o proprietário`, async () => {
   let effect;
   const states = [];

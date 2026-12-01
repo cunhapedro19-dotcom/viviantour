@@ -22,6 +22,12 @@ function EntrarInner() {
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next") ?? "";
+  const registrationHref = next
+    ? `/cadastro?${new URLSearchParams({
+        next,
+        ...(next === "/anuncie/propriedade" ? { role: "owner" } : {}),
+      }).toString()}`
+    : "/cadastro";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -123,7 +129,7 @@ function EntrarInner() {
           </button>
           <p className="text-center text-sm text-tinta-mute">
             Ainda não tem conta?{" "}
-            <Link href="/cadastro" className="font-semibold text-oceano-600 hover:underline">
+            <Link href={registrationHref} className="font-semibold text-oceano-600 hover:underline">
               Cadastre-se
             </Link>
           </p>
