@@ -154,3 +154,34 @@ test('agenda sem bloqueios continua exigindo confirmação e não libera contato
   assert.match(error, /Não foi possível carregar a disponibilidade/);
   assert.doesNotMatch(error, /Calendário isolado/);
 });
+
+test('SEO preserva canonical próprio e não consolida páginas públicas na home', () => {
+  const root = fs.readFileSync(path.resolve('src/app/layout.tsx'), 'utf8');
+  const partner = fs.readFileSync(path.resolve('src/app/(site)/anuncie/page.tsx'), 'utf8');
+  assert.doesNotMatch(root, /alternates:\s*\{\s*canonical:\s*["']\/["']/);
+  assert.match(partner, /alternates:\s*\{\s*canonical:\s*["']\/anuncie["']/);
+  assert.match(partner, /"@type": "FAQPage"/);
+  assert.match(partner, /"@type": "BreadcrumbList"/);
+});
+
+test('sitemap inclui somente combos publicados e rotas privadas ficam fora da indexação', () => {
+  const sitemap = fs.readFileSync(path.resolve('src/app/sitemap.ts'), 'utf8');
+  const robots = fs.readFileSync(path.resolve('src/app/robots.ts'), 'utf8');
+  assert.match(sitemap, /\.from\("combos"\)/);
+  assert.match(sitemap, /\.eq\("status", "published"\)/);
+  assert.match(sitemap, /\/combo\/\$\{combo\.slug\}/);
+  assert.match(robots, /"\/anuncie\/propriedade"/);
+  assert.match(robots, /"\/perfil"/);
+});
+
+test('funil de proprietários mede conversões sem conteúdo dos campos', () => {
+  const analytics = fs.readFileSync(path.resolve('src/lib/analytics.ts'), 'utf8');
+  const form = fs.readFileSync(path.resolve('src/app/(site)/anuncie/propriedade/page.tsx'), 'utf8');
+  assert.match(analytics, /partner_page_view/);
+  assert.match(analytics, /partner_signup_click/);
+  assert.match(analytics, /partner_form_start/);
+  assert.match(analytics, /partner_form_submit/);
+  assert.match(analytics, /lodging_inquiry/);
+  assert.match(form, /trackEvent\("generate_lead"/);
+  assert.doesNotMatch(form, /trackEvent\([^\n]*(contact_name|contact_phone|contact_email|property_name)/);
+});

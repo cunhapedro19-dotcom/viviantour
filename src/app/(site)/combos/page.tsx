@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Artwork } from "@/components/Artwork";
 import { formatBRL } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -6,6 +7,12 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 type PriceOption = { label?: string; priceCents?: number; promoEndsOn?: string };
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Combos de hospedagem e passeios em Arraial do Cabo",
+  description: "Conheça combos de hospedagem, passeios e experiências em Arraial do Cabo.",
+  alternates: { canonical: "/combos" },
+};
 
 function displayDate(iso: string) { return iso.split("-").reverse().join("/"); }
 

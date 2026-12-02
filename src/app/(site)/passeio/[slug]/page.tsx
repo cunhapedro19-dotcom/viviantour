@@ -60,6 +60,31 @@ export default async function TourPage({ params }: Props) {
   const similar = (await searchListings({ tipo: "tour" }))
     .tours.filter((t) => t.id !== tour.id)
     .slice(0, 3);
+  const pageUrl = officialPage(`/passeio/${params.slug}`);
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TouristTrip",
+        "@id": `${pageUrl}#tour`,
+        name: tour.name,
+        description: tour.description || tour.summary,
+        url: pageUrl,
+        image: tour.images.map((image) => officialImage(image)),
+        touristType: "Visitantes de Arraial do Cabo",
+        provider: { "@type": "Organization", name: tour.orgName },
+        itinerary: tour.itinerary.map((step) => ({ "@type": "TouristAttraction", name: step.title, description: step.description || undefined })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Início", item: officialPage("/") },
+          { "@type": "ListItem", position: 2, name: "Passeios", item: officialPage("/buscar?tipo=tour") },
+          { "@type": "ListItem", position: 3, name: tour.name, item: pageUrl },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="container-x py-8">
@@ -211,6 +236,7 @@ export default async function TourPage({ params }: Props) {
           Publique seus passeios no Viviantourr
         </Link>
       </p>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Artwork } from "@/components/Artwork";
 import { ListingCard } from "@/components/ListingCard";
 import { SearchBar } from "@/components/site/SearchBar";
@@ -10,6 +11,10 @@ import { stayToCard, tourToCard } from "@/lib/card";
 import { getHomeData } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const QUICK_LINKS = [
   { label: "Prainhas do Pontal", href: "/buscar?q=pontal" },

@@ -85,6 +85,34 @@ export default async function StayPage({ params }: Props) {
   const similar = (await searchListings({ tipo: "stay" }))
     .stays.filter((s) => s.id !== stay.id)
     .slice(0, 3);
+  const pageUrl = officialPage(`/hospedagem/${params.slug}`);
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Accommodation",
+        "@id": `${pageUrl}#accommodation`,
+        name: stay.name,
+        description: stay.description || stay.summary,
+        url: pageUrl,
+        image: stay.images.map((image) => officialImage(image)),
+        occupancy: { "@type": "QuantitativeValue", maxValue: stay.capacity },
+        numberOfBedrooms: stay.bedrooms,
+        numberOfBathroomsTotal: stay.bathrooms,
+        amenityFeature: stay.amenityLabels.map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true })),
+        address: { "@type": "PostalAddress", addressLocality: stay.city, addressRegion: stay.state, addressCountry: "BR" },
+        ...(stay.reviewsCount > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: stay.rating, ratingCount: stay.reviewsCount, bestRating: 5 } } : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Início", item: officialPage("/") },
+          { "@type": "ListItem", position: 2, name: "Hospedagens", item: officialPage("/buscar?tipo=stay") },
+          { "@type": "ListItem", position: 3, name: stay.name, item: pageUrl },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="container-x py-8">
@@ -224,6 +252,7 @@ export default async function StayPage({ params }: Props) {
           Conheça o Viviantourr para fornecedores
         </Link>
       </p>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
     </div>
   );
 }

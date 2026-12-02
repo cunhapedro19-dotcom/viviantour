@@ -17,7 +17,6 @@ const sans = Manrope({
 
 export const metadata: Metadata = {
   metadataBase: new URL(OFFICIAL_SITE_URL),
-  alternates: { canonical: "/" },
   title: {
     default: `${SITE.name} — ${SITE.tagline}`,
     template: `%s · ${SITE.name}`,

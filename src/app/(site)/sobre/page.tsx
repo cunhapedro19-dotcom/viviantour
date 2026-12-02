@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Sobre a Viviantourr",
   description:
     "A Viviantourr é o marketplace de turismo de Arraial do Cabo: conecta viajantes, proprietários e prestadores de serviços em uma plataforma só.",
+  alternates: { canonical: "/sobre" },
 };
 
 export default function SobrePage() {

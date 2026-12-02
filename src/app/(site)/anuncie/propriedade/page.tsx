@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DEMO_MODE } from "@/lib/config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
 
 const AMENITIES = ["Wi-Fi", "Ar-condicionado", "Cozinha equipada", "Piscina", "Churrasqueira", "Estacionamento", "Vista para o mar", "Varanda", "Aceita pets", "Roupa de cama e banho"];
 const STATUS_LABEL = { pending: "Recebida pela Vivian", contacted: "Contato realizado", approved: "Aprovada — anúncio em preparação", rejected: "Não aprovada" } as const;
@@ -12,6 +13,7 @@ type ExistingSubmission = { id: string; property_name: string; status: keyof typ
 
 export default function PropertyInterestPage() {
   const router = useRouter();
+  const formStarted = useRef(false);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState("");
   const [email, setEmail] = useState("");
@@ -40,6 +42,12 @@ export default function PropertyInterestPage() {
 
   function update(key: keyof typeof form, value: string) { setForm((current) => ({ ...current, [key]: value })); }
 
+  function trackFormStart() {
+    if (formStarted.current) return;
+    formStarted.current = true;
+    trackEvent(ANALYTICS_EVENTS.partnerFormStart, { form_name: "property_submission", partner_type: "property" });
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setError(""); setBusy(true);
     try {
@@ -61,6 +69,8 @@ export default function PropertyInterestPage() {
         amenities, photo_urls: photoUrls,
       } });
       if (submitError) throw new Error(submitError.message.includes("OWNER_REQUIRED") ? "Entre com uma conta cadastrada como Proprietário para enviar a propriedade." : "Não foi possível registrar o envio. Tente novamente.");
+      trackEvent(ANALYTICS_EVENTS.partnerFormSubmit, { form_name: "property_submission", partner_type: "property", status: "success" });
+      trackEvent("generate_lead", { form_name: "property_submission", partner_type: "property" });
       setSent(true);
     } catch (err) { setError(err instanceof Error ? err.message : "Falha no envio."); }
     finally { setBusy(false); }
@@ -73,7 +83,7 @@ export default function PropertyInterestPage() {
   return <div className="container-x max-w-4xl py-12">
     <header className="mb-8"><p className="kicker text-turquesa-700">Curadoria Viviantourr</p><h1 className="mt-2 font-display text-3xl font-semibold text-tinta">Apresente sua propriedade</h1><p className="mt-2 max-w-2xl text-sm leading-relaxed text-tinta-mute">Preencha as informações e envie fotos. A Vivian vai analisar a hospedagem e falar com você antes de qualquer anúncio ser publicado.</p></header>
     {existing.length > 0 && <section className="card mb-8 p-6"><h2 className="font-display text-lg font-semibold text-tinta">Acompanhe seus envios</h2><div className="mt-4 space-y-3">{existing.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-areia-50 px-4 py-3"><div><p className="font-semibold text-tinta">{item.property_name}</p><p className="text-xs text-tinta-mute">Enviada em {new Date(item.created_at).toLocaleDateString("pt-BR")}</p></div><span className="rounded-full bg-turquesa-100 px-3 py-1 text-xs font-semibold text-turquesa-800">{STATUS_LABEL[item.status]}</span></div>)}</div><p className="mt-4 text-xs text-tinta-mute">Você não precisa preencher tudo outra vez. A Vivian prepara o anúncio usando os dados e as fotos que você enviou.</p></section>}
-    <form onSubmit={submit} className="space-y-6">
+    <form onSubmit={submit} onFocusCapture={trackFormStart} className="space-y-6">
       <section className="card space-y-4 p-6"><h2 className="font-display text-lg font-semibold text-tinta">Seus dados para contato</h2><p className="text-sm text-tinta-mute">{name} · {email} · {phone}</p><p className="text-xs text-tinta-mute">Para corrigir esses dados, atualize seu perfil antes de enviar.</p></section>
       <section className="card space-y-4 p-6"><h2 className="font-display text-lg font-semibold text-tinta">Sobre a hospedagem</h2><div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2"><label className="label">Nome da propriedade *</label><input required className="input" value={form.property_name} onChange={(e)=>update("property_name",e.target.value)} placeholder="Ex.: Casa Vista para o Mar" /></div>

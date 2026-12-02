@@ -23,7 +23,7 @@ export function AnalyticsProvider() {
     if (consent !== "granted" || !ready || !pathname) return;
     const event = pathname.startsWith("/hospedagem/") ? "view_property" : pathname.startsWith("/passeio/") ? "view_tour" : pathname.startsWith("/combo/") ? "view_combo" : null;
     if (event) window.setTimeout(() => window.gtag?.("event", event, { page_path: pathname }), 0);
-    const onClick = (e: MouseEvent) => { const target = e.target as HTMLElement; const link = target.closest<HTMLAnchorElement>("a[href^='https://wa.me/']"); if (link) window.gtag?.("event", "whatsapp_click", { link_origin: pathname }); };
+    const onClick = (e: MouseEvent) => { const target = e.target as HTMLElement; const link = target.closest<HTMLAnchorElement>("a[href^='https://wa.me/']"); if (link) window.gtag?.("event", "whatsapp_click", { link_origin: pathname, link_context: link.dataset.whatsappContext || "general", item_type: link.dataset.itemType || undefined }); };
     const onChange = (e: Event) => { const target = e.target as HTMLInputElement; if (target.type === "date") window.gtag?.("event", "select_dates", { page_path: pathname }); };
     document.addEventListener("click", onClick); document.addEventListener("change", onChange);
     return () => { document.removeEventListener("click", onClick); document.removeEventListener("change", onChange); };

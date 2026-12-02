@@ -1,5 +1,13 @@
-export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
+export const GA_MEASUREMENT_ID = typeof process !== "undefined" ? process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "" : "";
 export type AnalyticsParams = Record<string, string | number | boolean | undefined>;
+export const ANALYTICS_EVENTS = {
+  partnerPageView: "partner_page_view",
+  partnerSignupClick: "partner_signup_click",
+  partnerFormStart: "partner_form_start",
+  partnerFormSubmit: "partner_form_submit",
+  whatsappClick: "whatsapp_click",
+  lodgingInquiry: "lodging_inquiry",
+} as const;
 export function analyticsAllowed() { return typeof window !== "undefined" && window.localStorage.getItem("vivian.analytics.consent") === "granted"; }
 export function isOfficialHost() { return typeof window !== "undefined" && (window.location.hostname === "viviantour.com.br" || window.location.hostname === "www.viviantour.com.br"); }
 export function trackEvent(name: string, params: AnalyticsParams = {}) {

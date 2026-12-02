@@ -69,6 +69,30 @@ export default async function ComboPage({ params }: Props) {
   const itinerary = ((combo.itinerary as ItineraryStop[] | null) ?? []).filter((stop) => stop?.title);
   const fees = (combo.additional_fees as string[] | null) ?? [];
   const priceOptions = ((combo.price_options as ComboPriceOption[] | null) ?? []).filter((option) => option?.label && Number.isFinite(option.priceCents));
+  const pageUrl = officialPage(`/combo/${params.slug}`);
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${pageUrl}#product`,
+        name: combo.name,
+        description: combo.description || combo.summary || undefined,
+        url: pageUrl,
+        image: combo.cover_url ? officialImage(combo.cover_url) : undefined,
+        brand: { "@type": "Brand", name: SITE.name },
+        isRelatedTo: items.map((item: any) => ({ "@type": "Service", name: item.name, url: officialPage(item.href) })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Início", item: officialPage("/") },
+          { "@type": "ListItem", position: 2, name: "Combos", item: officialPage("/combos") },
+          { "@type": "ListItem", position: 3, name: combo.name, item: pageUrl },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="container-x py-10">
@@ -93,6 +117,7 @@ export default async function ComboPage({ params }: Props) {
 
         <ComboPriceSelector name={combo.name} itemNames={items.map((item: any) => item.name)} basePriceCents={combo.price_cents} weekendPriceCents={combo.weekend_price_cents} priceRules={priceRules} promoPriceCents={combo.promo_price_cents} promoEndsOn={combo.promo_ends_on} priceLabel={combo.price_label} additionalFees={fees} priceOptions={priceOptions} bookingWhatsapp={combo.booking_whatsapp} />
       </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
     </div>
   );
 }

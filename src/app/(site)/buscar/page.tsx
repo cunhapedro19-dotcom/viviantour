@@ -10,6 +10,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Buscar hospedagens e passeios em Arraial do Cabo",
+  description: "Encontre hospedagens, passeios e experiências em Arraial do Cabo.",
+  alternates: { canonical: "/buscar" },
 };
 
 interface Props {
