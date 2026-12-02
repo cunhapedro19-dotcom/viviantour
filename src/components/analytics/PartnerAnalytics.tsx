@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
+import { ANALYTICS_CONSENT_EVENT, ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
 
 export function PartnerPageAnalytics() {
   const tracked = useRef(false);
 
   useEffect(() => {
-    if (tracked.current) return;
-    tracked.current = true;
-    trackEvent(ANALYTICS_EVENTS.partnerPageView, { page_type: "partner_landing" });
+    const trackPageView = () => {
+      if (tracked.current) return;
+      tracked.current = trackEvent(ANALYTICS_EVENTS.partnerPageView, { page_type: "partner_landing" });
+    };
+    trackPageView();
+    window.addEventListener(ANALYTICS_CONSENT_EVENT, trackPageView);
+    return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, trackPageView);
   }, []);
 
   return null;

@@ -2,13 +2,18 @@
 import Script from "next/script";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { GA_MEASUREMENT_ID } from "@/lib/analytics";
+import { ANALYTICS_CONSENT_EVENT, GA_MEASUREMENT_ID } from "@/lib/analytics";
 const CONSENT_KEY = "vivian.analytics.consent";
 export function AnalyticsProvider() {
   const [consent, setConsent] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const pathname = usePathname();
-  useEffect(() => setConsent(window.localStorage.getItem(CONSENT_KEY)), []);
+  useEffect(() => {
+    const updateConsent = () => setConsent(window.localStorage.getItem(CONSENT_KEY));
+    updateConsent();
+    window.addEventListener(ANALYTICS_CONSENT_EVENT, updateConsent);
+    return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, updateConsent);
+  }, []);
   useEffect(() => {
     if (consent !== "granted" || !GA_MEASUREMENT_ID) return;
     window.dataLayer = window.dataLayer || [];
@@ -38,6 +43,6 @@ export function CookieConsent() {
   const [visible, setVisible] = useState(false);
   useEffect(() => setVisible(!window.localStorage.getItem(CONSENT_KEY)), []);
   if (!visible) return <button type="button" className="fixed bottom-3 right-3 z-40 rounded-full border border-areia-300 bg-white px-3 py-2 text-xs text-tinta-soft shadow" onClick={() => setVisible(true)}>Preferências de cookies</button>;
-  const save = (value: "granted" | "denied") => { window.localStorage.setItem(CONSENT_KEY, value); if (value === "denied") { document.cookie.split(";").forEach((cookie) => { const name = cookie.split("=")[0]?.trim(); if (name?.startsWith("_ga")) document.cookie = `${name}=; Max-Age=0; path=/`; }); } setVisible(false); };
+  const save = (value: "granted" | "denied") => { window.localStorage.setItem(CONSENT_KEY, value); if (value === "denied") { document.cookie.split(";").forEach((cookie) => { const name = cookie.split("=")[0]?.trim(); if (name?.startsWith("_ga")) document.cookie = `${name}=; Max-Age=0; path=/`; }); } window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT)); setVisible(false); };
   return <aside className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-2xl border border-areia-300 bg-white p-4 shadow-xl" aria-label="Preferências de cookies"><p className="text-sm text-tinta">Usamos cookies analíticos opcionais para entender a navegação e melhorar o site. Eles não são necessários para consultar anúncios ou falar pelo WhatsApp.</p><div className="mt-3 flex flex-wrap justify-end gap-2"><button className="btn-ghost btn-sm" onClick={() => save("denied")}>Recusar</button><button className="btn-turquesa btn-sm" onClick={() => save("granted")}>Aceitar cookies analíticos</button></div></aside>;
 }

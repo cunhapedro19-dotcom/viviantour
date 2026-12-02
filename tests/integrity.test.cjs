@@ -185,3 +185,48 @@ test('funil de proprietários mede conversões sem conteúdo dos campos', () => 
   assert.match(form, /trackEvent\("generate_lead"/);
   assert.doesNotMatch(form, /trackEvent\([^\n]*(contact_name|contact_phone|contact_email|property_name)/);
 });
+
+function loadAnalyticsFixture(consent) {
+  const filename = path.resolve('src/lib/analytics.ts');
+  const code = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const module = { exports: {} };
+  const storage = { getItem: (key) => key === 'vivian.analytics.consent' ? consent : null };
+  const context = {
+    module,
+    exports: module.exports,
+    console,
+    process: { env: {} },
+    window: { location: { hostname: 'viviantour.com.br' }, localStorage: storage },
+  };
+  vm.runInNewContext(code, context, { filename });
+  return { analytics: module.exports, window: context.window };
+}
+
+test('evento consentido entra na fila mesmo antes do carregamento do gtag', () => {
+  const fixture = loadAnalyticsFixture('granted');
+  const accepted = fixture.analytics.trackEvent('partner_page_view', { page_type: 'partner_landing' });
+  assert.equal(accepted, true);
+  assert.equal(typeof fixture.window.gtag, 'function');
+  assert.equal(fixture.window.dataLayer.length, 1);
+  assert.equal(fixture.window.dataLayer[0][0], 'event');
+  assert.equal(fixture.window.dataLayer[0][1], 'partner_page_view');
+});
+
+test('evento sem consentimento não cria fila nem envia dados', () => {
+  const fixture = loadAnalyticsFixture(null);
+  const accepted = fixture.analytics.trackEvent('partner_page_view', { page_type: 'partner_landing' });
+  assert.equal(accepted, false);
+  assert.equal(fixture.window.gtag, undefined);
+  assert.equal(fixture.window.dataLayer, undefined);
+});
+
+test('visualização de parceiro só conclui após enfileiramento e reage ao consentimento', () => {
+  const source = fs.readFileSync(path.resolve('src/components/analytics/PartnerAnalytics.tsx'), 'utf8');
+  const provider = fs.readFileSync(path.resolve('src/components/analytics/AnalyticsProvider.tsx'), 'utf8');
+  assert.match(source, /tracked\.current = trackEvent\(ANALYTICS_EVENTS\.partnerPageView/);
+  assert.match(source, /addEventListener\(ANALYTICS_CONSENT_EVENT, trackPageView\)/);
+  assert.match(provider, /dispatchEvent\(new Event\(ANALYTICS_CONSENT_EVENT\)\)/);
+  assert.match(provider, /setConsent\(window\.localStorage\.getItem\(CONSENT_KEY\)\)/);
+});
