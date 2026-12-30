@@ -252,7 +252,7 @@ function mapTourRow(row: Row): Tour {
 }
 
 const STAY_SELECT =
-  "*, organization:organizations(id,name,slug,phone,whatsapp), category:categories(id,slug,label), photos:property_photos(url,sort,type), amenities:property_amenities(amenity:amenities(label)), priceRules:listing_price_rules!listing_price_rules_property_id_fkey(*)";
+  "id,name,slug,org_id,category_id,status,city,state,summary,description,neighborhood,capacity,bedrooms,bathrooms,beachfront,rating_avg,reviews_count,rules,min_nights,show_public_prices,base_price_cents,weekend_price_cents,cleaning_fee_cents,cover_url,check_in_time,check_out_time,created_at,updated_at, organization:organizations(id,name,slug,phone,whatsapp), category:categories(id,slug,label), photos:property_photos(url,sort,type), amenities:property_amenities(amenity:amenities(label)), priceRules:listing_price_rules!listing_price_rules_property_id_fkey(*)";
 const TOUR_SELECT = "*, organization:organizations(id,name,slug,phone,whatsapp), category:categories(id,slug,label), vessel:vessels(name), media:service_media(url,type,sort), priceRules:listing_price_rules!listing_price_rules_service_id_fkey(*)";
 
 async function supabaseHomeData() {

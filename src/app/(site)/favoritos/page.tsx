@@ -41,7 +41,7 @@ export default function FavoritosPage() {
       }
       const { data } = await sb
         .from("favorites")
-        .select("property:properties(*, organization:organizations(name,slug), category:categories(label,slug), photos:property_photos(url,sort), amenities:property_amenities(amenity:amenities(label))), service:services(*, organization:organizations(name,slug), category:categories(label,slug))")
+        .select("property:properties(id,name,slug,org_id,category_id,status,city,state,summary,description,neighborhood,capacity,bedrooms,bathrooms,beachfront,rating_avg,reviews_count,rules,min_nights,show_public_prices,base_price_cents,weekend_price_cents,cleaning_fee_cents,cover_url,check_in_time,check_out_time,created_at,updated_at, organization:organizations(name,slug), category:categories(label,slug), photos:property_photos(url,sort), amenities:property_amenities(amenity:amenities(label))), service:services(*, organization:organizations(name,slug), category:categories(label,slug))")
         .eq("profile_id", user.id);
       const result: CardData[] = [];
       for (const row of data ?? []) {

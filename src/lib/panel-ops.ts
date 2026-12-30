@@ -184,7 +184,7 @@ export async function fetchOrgStays(orgId: string): Promise<Stay[]> {
   const { data } = await sb
     .from("properties")
     .select(
-      "*, organization:organizations(id,name,slug), category:categories(id,slug,label), photos:property_photos(url,sort), amenities:property_amenities(amenity:amenities(label))"
+      "id,name,slug,org_id,category_id,status,city,state,summary,description,neighborhood,capacity,bedrooms,bathrooms,beachfront,rating_avg,reviews_count,rules,min_nights,show_public_prices,base_price_cents,weekend_price_cents,cleaning_fee_cents,cover_url,check_in_time,check_out_time,created_at,updated_at, organization:organizations(id,name,slug), category:categories(id,slug,label), photos:property_photos(url,sort), amenities:property_amenities(amenity:amenities(label))"
     )
     .eq("org_id", orgId)
     .order("created_at", { ascending: false });
@@ -232,7 +232,7 @@ export async function fetchStayById(id: string): Promise<Stay | null> {
   const sb = getSupabaseBrowserClient();
   const { data: row } = await sb
     .from("properties")
-    .select("*, category:categories(id,slug,label), photos:property_photos(url,sort)")
+    .select("id,name,slug,org_id,category_id,status,city,state,summary,description,neighborhood,capacity,bedrooms,bathrooms,beachfront,rating_avg,reviews_count,rules,min_nights,show_public_prices,base_price_cents,weekend_price_cents,cleaning_fee_cents,cover_url,check_in_time,check_out_time,created_at,updated_at, category:categories(id,slug,label), photos:property_photos(url,sort)")
     .eq("id", id)
     .maybeSingle();
   if (!row) return null;

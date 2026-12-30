@@ -9,8 +9,8 @@ import type { Role } from "@/lib/types";
 const PROTECTED_PREFIXES = ["/painel", "/admin", "/minhas-viagens", "/favoritos", "/perfil"];
 
 export async function middleware(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = (process.env.NEXT_PUBLIC_VIVIAN_URL || process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const key = (process.env.NEXT_PUBLIC_VIVIAN_URL ? process.env.NEXT_PUBLIC_VIVIAN_KEY : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (!url || !key) {
     return NextResponse.next();
   }

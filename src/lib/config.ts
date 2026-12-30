@@ -2,8 +2,8 @@
 // Sem as variáveis do Supabase o app roda em MODO DEMONSTRAÇÃO
 // (dados de exemplo, reservas simuladas no navegador).
 
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+export const SUPABASE_URL = (process.env.NEXT_PUBLIC_VIVIAN_URL || process.env.NEXT_PUBLIC_SUPABASE_URL) ?? "";
+export const SUPABASE_ANON_KEY = (process.env.NEXT_PUBLIC_VIVIAN_URL ? process.env.NEXT_PUBLIC_VIVIAN_KEY : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) ?? "";
 export const DEFAULT_WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "5521964372540";
 export const OFFICIAL_SITE_URL = "https://viviantour.com.br";
 
